@@ -6,7 +6,7 @@ A powerful, flexible DataTable component for Laravel Livewire applications with 
 |-------|---------|----------|----------|
 | ^8.2  | ^12.0   | ^3.0     | ^3.0     |
 
-![Laravel Livewire DataTable](../datatable.png)
+![Laravel Livewire DataTable](../raw/master/datatable.png)
 
 ---
 
