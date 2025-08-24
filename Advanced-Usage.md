@@ -1,29 +1,28 @@
 # 🔥 Advanced Usage
 
-Laravel Livewire DataTable menyediakan banyak opsi konfigurasi agar tabel bisa sesuai kebutuhan. Berikut adalah penjelasan lengkap dari semua fitur penting.
+Laravel Livewire DataTable provides many configuration options to make the table fit your needs.  
+Here’s a complete explanation of all main features.
 
 ---
 
 ## 1. Model
-Properti `model` adalah **Eloquent Model** yang menjadi sumber data tabel.  
+The `model` property is the **Eloquent Model** used as the data source.
 
 ```php
 'model' => User::class
 ```
 
-Contoh:  
+Example:
 ```php
 return view('livewire.users-table', [
     'model' => User::class,
 ]);
 ```
 
-Data akan otomatis diambil dari `App\Models\User`.
-
 ---
 
 ## 2. Columns
-Properti `columns` menentukan **kolom yang akan ditampilkan** beserta labelnya.
+The `columns` property defines **which fields will be displayed** and their labels.
 
 ```php
 'columns' => [
@@ -34,51 +33,51 @@ Properti `columns` menentukan **kolom yang akan ditampilkan** beserta labelnya.
 ]
 ```
 
-- Key = nama field atau relasi (`department.name`)  
-- Value = judul kolom yang akan ditampilkan di tabel  
+- Key = field or relationship name (`department.name`)  
+- Value = label shown in the table header  
 
 ---
 
 ## 3. Searchable
-Properti `searchable` adalah daftar kolom yang bisa dicari dengan input pencarian.  
+The `searchable` property is an array of fields that can be searched.
 
 ```php
 'searchable' => ['name', 'email']
 ```
 
-Jika user mengetik di search bar, maka pencarian hanya dilakukan pada field `name` dan `email`.
+When users type in the search bar, the search will only run on `name` and `email` fields.
 
 ---
 
 ## 4. Relationship Columns
-Kamu bisa menampilkan **kolom dari relasi** model.  
+You can display **columns from relationships**.
 
 ```php
 'columns' => [
     'id' => 'ID',
     'name' => 'Name',
-    'department.name' => 'Department', // kolom dari relasi belongsTo
-    'roles.name' => 'Role',            // kolom dari relasi many-to-many
+    'department.name' => 'Department', // belongsTo relation
+    'roles.name' => 'Role',            // many-to-many relation
 ]
 ```
 
-Data akan otomatis di-*join* agar bisa ditampilkan dan disortir.
+The data will be automatically joined to display and sort properly.
 
 ---
 
 ## 5. Unsortable
-Jika ada kolom yang tidak perlu bisa di-*sort*, tambahkan ke `unsortable`.  
+If a column should not be sortable, add it to `unsortable`.
 
 ```php
 'unsortable' => ['actions']
 ```
 
-Contohnya, kolom `actions` (Edit/Delete button) tidak cocok untuk sorting.
+For example, the `actions` column (Edit/Delete buttons) should not be sortable.
 
 ---
 
 ## 6. Custom Columns
-Properti `customColumns` digunakan untuk membuat **custom cell template**.  
+The `customColumns` property allows **custom cell templates**.
 
 ```php
 'customColumns' => [
@@ -86,7 +85,7 @@ Properti `customColumns` digunakan untuk membuat **custom cell template**.
 ]
 ```
 
-Lalu buat file blade view `resources/views/components/table/actions.blade.php`:
+Then create a Blade view at `resources/views/components/table/actions.blade.php`:
 
 ```blade
 <div class="flex space-x-2">
@@ -101,16 +100,16 @@ Lalu buat file blade view `resources/views/components/table/actions.blade.php`:
 </div>
 ```
 
-Di dalam view ini kamu punya akses ke:
-- `$item` → instance model (misalnya `User`)  
-- `$value` → nilai kolom  
+Inside the view you have access to:
+- `$item` → the model instance (e.g., `User`)  
+- `$value` → the column value  
 
 ---
 
 ## 7. Theme
-Dengan `theme`, kamu bisa menambahkan **class Tailwind khusus** per kolom atau global.  
+With the `theme` property, you can add **Tailwind classes** globally or per column.
 
-Contoh menambahkan style untuk kolom tertentu:  
+Example with column-specific classes:
 
 ```blade
 <livewire:livewire-datatable
@@ -125,22 +124,22 @@ Contoh menambahkan style untuk kolom tertentu:
     ]" />
 ```
 
-- `td_description` → class tambahan untuk kolom `description`  
-- `td_actions` → class tambahan untuk kolom `actions`  
+- `td_description` → extra classes for the `description` column  
+- `td_actions` → extra classes for the `actions` column  
 
-⚡ Column-specific classes (`td_columnname`) selalu ditambahkan di atas `td` default class, sehingga kamu tetap bisa mempertahankan style dasar + menambahkan modifikasi sesuai kebutuhan.
+⚡ Column-specific classes (`td_columnname`) are applied in addition to the default `td` classes, giving you fine-grained control while keeping consistent base styling.
 
 ---
 
 ## 8. Event Handling
-Gunakan **event** untuk menangani aksi di tabel.  
+Use **events** to handle actions in the table.
 
 ```php
 #[On('user-edit')]
 public function editUser($id)
 {
     $user = User::find($id);
-    // logic edit
+    // edit logic here
 }
 
 #[On('user-delete')]
@@ -150,14 +149,127 @@ public function deleteUser($id)
 }
 ```
 
+### Custom Query
+
+1. add query scope on the model::class
+
+```php
+use Illuminate\Database\Eloquent\Builder;
+
+public function scopeActive(Builder $query) : Builder
+{
+    return $query->where('status', true);
+}
+```
+
+2. Define scope column views:
+
+```php
+public function render()
+{
+    return view('livewire.users-table', [
+        'model' => User::class,
+        'scope' => 'active'
+        'columns' => [
+            'no' => '#',
+            'name' => 'Name',
+            'email' => 'Email',
+            'created_at' => 'Created At'
+        ],
+        'searchable' => ['name', 'email']
+    ]);
+}
+```
+
+3. create scope on the blade view:
+
+```blade
+ <livewire:livewire-datatable
+    :model="$model"
+    :scope="$scope"
+    :columns="$columns"
+    :searchable="$searchable" />
+```
+
 ---
 
-## ✅ Kesimpulan
-- `model` → sumber data  
-- `columns` → daftar kolom tabel  
-- `searchable` → kolom yang bisa dicari  
-- `unsortable` → kolom yang tidak bisa diurutkan  
-- `customColumns` → kolom dengan template custom  
-- `theme` → styling per kolom & global  
+## ✅ Summary
 
-Dengan kombinasi fitur ini, kamu bisa membangun DataTable yang **dinamis, interaktif, dan sesuai kebutuhan aplikasi**.  
+Here's a quick reference of all available features and how they work together:
+
+### **Core Parameters**
+
+- **`model`** → Your Eloquent model class (data source)
+
+  ```php
+  'model' => User::class
+  ```
+
+- **`scope`** → Apply custom query constraints using model scopes
+
+  ```php
+  'scope' => 'active' // Uses User::scopeActive()
+  ```
+
+- **`columns`** → Define which fields to display and their labels
+
+  ```php
+  'columns' => [
+    'no' => '#',
+    'name' => 'Full Name',
+    'department.name' => 'Department' // Relationship data
+  ]
+  ```
+
+- **`searchable`** → Make specific fields searchable via the search input
+
+  ```php
+  'searchable' => ['name', 'email', 'department.name']
+  ```
+
+- **`unsortable`** → Prevent sorting on certain columns (like actions)
+
+  ```php
+  'unsortable' => ['actions', 'avatar']
+  ```
+
+- **`customColumns`** → Use custom Blade templates for rich cell content
+
+  ```php
+  'customColumns' => [
+      'status' => 'components.table.status-badge',
+      'actions' => 'components.table.action-buttons'
+  ]
+  ```
+
+- **`theme`** → Customize styling globally or per-column
+  ```php
+  'theme' => [
+      'table' => 'min-w-full divide-y divide-gray-200',
+      'td_actions' => 'text-right w-24'
+  ]
+  ```
+
+### **Complete Example**
+
+```php
+<livewire:livewire-datatable
+    :model="User::class"
+    scope="active"
+    :columns="[
+        'no' => '#',
+        'name' => 'Name',
+        'department.name' => 'Department',
+        'status' => 'Status',
+        'actions' => 'Actions'
+    ]"
+    :searchable="['name', 'department.name']"
+    :unsortable="['actions']"
+    :custom-columns="[
+        'status' => 'components.table.status-badge',
+        'actions' => 'components.table.user-actions'
+    ]"
+    :theme="['td_actions' => 'text-right']" />
+```
+
+By combining these features, you can build a **dynamic, interactive, and highly customizable DataTable** that handles everything from simple listings to complex data presentations with custom actions, relationship data, and beautiful styling.
